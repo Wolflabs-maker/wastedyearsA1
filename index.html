@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLFFY | Wasted Years - Iron Maiden (B1)</title>
+    <!-- Tailwind CSS with Spotify Palette Configured -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'spotify-green': '#1DB954',
+                        'spotify-green-hover': '#1ed760',
+                        'spotify-black': '#121212',
+                        'spotify-base': '#000000',
+                        'spotify-surface': '#181818',
+                        'spotify-surface-hover': '#282828',
+                        'spotify-text-base': '#a7a7a7',
+                        'spotify-text-highlight': '#ffffff',
+                        'lyric-bg': '#4a0404'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --spotify-green: #1DB954;
+            --spotify-green-hover: #1ed760;
+            --spotify-black: #121212;
+            --spotify-base: #000000;
+            --spotify-surface: #181818;
+            --spotify-surface-hover: #282828;
+            --spotify-text-base: #a7a7a7;
+            --spotify-text-highlight: #ffffff;
+            --lyric-bg: #4a0404; /* Background color based on Iron Maiden cover */
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--spotify-base);
+            color: var(--spotify-text-base);
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Main Structure */
+        .app-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            height: calc(100vh - 90px);
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: var(--spotify-base);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 12px;
+            flex-shrink: 0;
+        }
+
+        .main-view {
+            flex: 1;
+            background: linear-gradient(180deg, #2a0808 0%, var(--spotify-black) 100%);
+            border-radius: 8px;
+            margin: 8px 8px 0 0;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .player-bar {
+            height: 90px;
+            background-color: var(--spotify-surface);
+            border-top: 1px solid #282828;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 50;
+        }
+        
+        /* Navigation */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            color: var(--spotify-text-base);
+            font-weight: 700;
+            font-size: 14px;
+            transition: color 0.2s;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .nav-item:hover { color: var(--spotify-text-highlight); }
+        .nav-item.active { color: var(--spotify-text-highlight); background-color: var(--spotify-surface-hover); }
+        
+        /* Tracklist */
+        .track-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr 100px;
+            align-items: center;
+            padding: 10px 16px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .track-row:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .track-row:hover .track-num { display: none; }
+        .track-row:hover .track-play { display: block; }
+        .track-play { display: none; color: var(--spotify-text-highlight); }
+
+        /* Buttons */
+        .play-btn-large {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--spotify-green);
+            color: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            box-shadow: 0 8px 8px rgba(0,0,0,0.3);
+        }
+        .play-btn-large:hover { background-color: var(--spotify-green-hover); transform: scale(1.05); }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--spotify-text-highlight);
+            border: 1px solid #727272;
+            font-weight: 700;
+            padding: 12px 32px;
+            border-radius: 500px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover { border-color: var(--spotify-text-highlight); transform: scale(1.04); }
+
+        /* GLOWING CONFIRM BUTTON */
+        .btn-confirm-glow {
+            background-color: var(--spotify-green);
+            color: black;
+            font-weight: 900;
+            padding: 16px 40px;
+            border-radius: 500px;
+            text-transform: uppercase;
+            font-size: 18px;
+            letter-spacing: 2px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 20px rgba(29, 185, 84, 0.4);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-confirm-glow:hover {
+            background-color: var(--spotify-green-hover);
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 30px rgba(29, 185, 84, 0.6);
+        }
+        .btn-confirm-glow:disabled {
+            background-color: #333;
+            color: #666;
+            box-shadow: none;
+            transform: none;
+            cursor: not-allowed;
+        }
+        
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 10px rgba(29, 185, 84, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(29, 185, 84, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(29, 185, 84, 0.4); }
+        }
+        .animate-pulse-green { animation: pulse-green 2s infinite ease-in-out; }
+
+        /* SUCCESS GREEN CLASS (For Correct Answers - Readability Fixes) */
+        .bg-success-glow {
+            background-color: var(--spotify-green) !important;
+            color: black !important;
+            border-color: var(--spotify-green) !important;
+            box-shadow: 0 0 30px rgba(29, 185, 84, 0.8) !important;
+            transition: all 0.3s ease !important;
+        }
+        /* Forces all inner text (including grammar spans) to be black for perfect contrast */
+        .bg-success-glow p, .bg-success-glow span, .bg-success-glow div { 
+            color: black !important; 
+            text-shadow: none !important;
+        }
+        /* Specific contrast for the numbered circles in conversation options */
+        .bg-success-glow .option-number {
+            background-color: black !important;
+            color: var(--spotify-green) !important;
+            border-color: black !important;
+        }
+
+        /* Spotify Lyrics Visuals */
+        .lyric-line {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        @media (max-width: 768px) { .lyric-line { font-size: 2rem; } }
+        
+        .lyric-inactive { color: rgba(0, 0, 0, 0.5); }
+        .lyric-active { color: var(--spotify-text-highlight); text-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        
+        .lyric-blank {
+            display: inline-block;
+            min-width: 150px;
+            border-bottom: 4px solid var(--spotify-text-base);
+            color: var(--spotify-green);
+            text-align: center;
+            padding: 0 10px;
+            margin: 0 5px;
+            transition: all 0.3s;
+            border-radius: 8px; /* Added for background color support */
+        }
+        .lyric-blank.filled {
+            border-bottom-color: var(--spotify-green);
+            text-shadow: 0 0 20px rgba(29, 185, 84, 0.4);
+        }
+
+        .option-pill {
+            background: rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-pill:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: white;
+            transform: translateY(-2px);
+        }
+        .option-pill.selected {
+            background: var(--spotify-text-highlight);
+            color: black;
+            border-color: var(--spotify-text-highlight);
+        }
+
+        /* Immersive View */
+        .immersive-view {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 90px;
+            background: linear-gradient(180deg, var(--lyric-bg) 0%, #1a0202 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.3, 0, 0, 1);
+        }
+        .immersive-view.active { transform: translateY(0); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
+
+        /* Progress Bar */
+        .progress-bar { width: 100%; height: 4px; background: #4d4d4d; border-radius: 2px; cursor: pointer; position: relative; }
+        .progress-fill { height: 100%; background: var(--spotify-text-highlight); border-radius: 2px; width: 0%; transition: width 0.1s linear; }
+        .progress-bar:hover .progress-fill { background: var(--spotify-green); }
+        .progress-bar:hover .progress-fill::after {
+            content: ''; position: absolute; right: -5px; top: -4px; width: 12px; height: 12px;
+            background: white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        /* Animation Helpers */
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Grammar Visuals B1 */
+        .vg-s { color: var(--spotify-text-highlight); font-weight: 900; }
+        .vg-aux { color: #a855f7; font-weight: bold; text-shadow: 0 0 10px rgba(168, 85, 247, 0.3); } /* Have/Has */
+        .vg-verb { color: #3b82f6; font-weight: bold; border-bottom: 2px solid #3b82f6; } /* Past Participle */
+        .vg-time { color: #f59e0b; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+            <div class="mb-8 px-3 text-white flex items-center gap-2">
+                <div class="w-8 h-8 bg-spotify-green rounded-full flex items-center justify-center text-black font-black italic text-lg shadow-[0_0_15px_rgba(29,185,84,0.5)]">W</div>
+                <span class="text-2xl font-black tracking-tighter">WOLFFY</span>
+            </div>
+            <ul class="space-y-2">
+                <li class="nav-item active"><i class="fa-solid fa-house text-xl w-6"></i> Home</li>
+                <li class="nav-item"><i class="fa-solid fa-magnifying-glass text-xl w-6"></i> Search</li>
+                <li class="nav-item"><i class="fa-solid fa-book-open text-xl w-6"></i> Your Library</li>
+            </ul>
+            <div class="mt-8 pt-6 border-t border-gray-800">
+                <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4 px-3">Study Playlists</p>
+                <ul class="space-y-3 px-3 text-sm font-semibold">
+                    <li class="hover:text-white cursor-pointer transition">A1 - The Basics</li>
+                    <li class="hover:text-white cursor-pointer transition">A2 - Survival English</li>
+                    <li class="text-white cursor-pointer transition">B1 - Masterclass: Iron Maiden</li>
+                    <li class="hover:text-white cursor-pointer transition">B2 - Advanced Fluency</li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- MAIN AREA -->
+        <main class="main-view shadow-2xl" id="main-dashboard">
+            <!-- Header / PDF Style Cover -->
+            <div class="p-8 pt-16 flex items-end gap-6 bg-gradient-to-t from-black/60 to-transparent">
+                <div class="w-56 h-56 shadow-[0_15px_40px_rgba(0,0,0,0.6)] flex-shrink-0 group relative overflow-hidden bg-zinc-800 rounded">
+                    <div class="w-full h-full flex flex-col items-center justify-center text-center p-4 border-2 border-zinc-700 bg-[url('https://images.unsplash.com/photo-1598387993281-cecf8b71a8f8?auto=format&fit=crop&w=600&q=80')] bg-cover bg-blend-overlay bg-black/50">
+                        <span class="text-xs font-bold text-gray-300 tracking-[0.3em] mb-2 uppercase">WOLFFY B1</span>
+                        <h2 class="text-3xl font-black text-white italic tracking-tighter shadow-black drop-shadow-lg">WASTED<br>YEARS</h2>
+                        <span class="text-spotify-green font-bold text-sm mt-2"></span>
+                    </div>
+                    <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i class="fa-solid fa-headphones text-4xl text-white"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-sm font-bold tracking-widest uppercase text-white"><i class="fa-solid fa-circle-check text-spotify-green mr-1"></i> Interactive Class B1</span>
+                    <h1 class="text-5xl md:text-7xl font-black tracking-tighter text-white mb-2 leading-none">Wasted Years</h1>
+                    <div class="flex items-center gap-2 text-sm font-bold">
+                        <div class="w-6 h-6 rounded-full bg-zinc-700 flex items-center justify-center"><i class="fa-solid fa-music text-xs"></i></div>
+                        <span class="text-white hover:underline cursor-pointer">Iron Maiden</span>
+                        <span class="text-gray-400">• Theme: Time & Identity</span>
+                        <span class="text-gray-400">• Focus: Present Perfect</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-8 mt-6">
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed font-medium max-w-3xl shadow-black drop-shadow-lg">
+                    Bruce Dickinson sings about leaving the past behind. <span class="text-spotify-green font-bold italic">Don't waste your time</span> searching for those wasted years. 
+                    Master the <span class="text-spotify-green font-bold italic">Present Perfect</span> and reflect on time and identity with this 23-track masterclass!
+                </p>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="px-8 py-6 flex items-center gap-6 bg-black/20 mt-4">
+                <div class="play-btn-large" onclick="startMasterclass()">
+                    <i class="fa-solid fa-play ml-1"></i>
+                </div>
+                <i class="fa-regular fa-heart text-3xl text-spotify-green cursor-pointer transition"></i>
+                <i class="fa-solid fa-ellipsis text-2xl text-gray-400 hover:text-white cursor-pointer transition"></i>
+            </div>
+
+            <!-- Tracklist (Exercises) -->
+            <div class="px-8 pb-20">
+                <div class="grid grid-cols-[40px_1fr_1fr_100px] text-xs uppercase tracking-widest font-bold text-gray-400 border-b border-gray-800 pb-2 mb-4 px-4">
+                    <span>#</span>
+                    <span>Track / Module</span>
+                    <span>Objective</span>
+                    <span class="text-right"><i class="fa-regular fa-clock text-lg"></i></span>
+                </div>
+
+                <div class="space-y-1" id="tracklist-container">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- IMMERSIVE VIEW (Lyrics / Exercises) -->
+        <div class="immersive-view" id="exercise-view">
+            <header class="p-6 flex justify-between items-center bg-transparent z-10">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-white/10 rounded flex items-center justify-center shadow-lg">
+                        <div class="w-6 h-6 bg-spotify-green rounded-full flex items-center justify-center text-black font-black italic text-xs">W</div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold tracking-widest text-gray-400 mb-1" id="ex-subtitle">MODULE TYPE</p>
+                        <h2 class="text-lg font-bold text-white" id="ex-title">Wasted Years - Iron Maiden</h2>
+                    </div>
+                </div>
+                <button onclick="closeExercise()" class="w-10 h-10 rounded-full bg-black/40 flex items-center justify-center hover:bg-black/70 text-white transition">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+            </header>
+
+            <div class="flex-grow flex flex-col p-8 overflow-y-auto" id="exercise-content">
+                <!-- Content Injected via JS -->
+            </div>
+
+            <!-- Bottom Feedback Bar -->
+            <div id="feedback-bar" class="h-24 bg-black/80 backdrop-blur-lg flex items-center justify-center absolute bottom-0 w-full transition-transform translate-y-full">
+                <!-- Feedback Injected -->
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM PLAYER -->
+    <div class="player-bar">
+        <div class="flex items-center gap-4 w-1/3">
+            <div class="w-14 h-14 bg-zinc-800 rounded shadow flex items-center justify-center text-gray-500">
+                <i class="fa-solid fa-compact-disc text-2xl"></i>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-sm font-bold text-white hover:underline cursor-pointer">Wasted Years (Masterclass)</span>
+                <span class="text-xs text-gray-400 hover:underline cursor-pointer">Iron Maiden • 23 Tracks</span>
+            </div>
+            <i class="fa-solid fa-heart text-spotify-green cursor-pointer ml-4"></i>
+        </div>
+
+        <div class="flex flex-col items-center justify-center w-1/3 gap-2">
+            <div class="flex items-center gap-6 text-gray-400">
+                <i class="fa-solid fa-shuffle hover:text-white cursor-pointer transition"></i>
+                <i class="fa-solid fa-backward-step hover:text-white cursor-pointer transition text-xl"></i>
+                <div class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center cursor-pointer hover:scale-105 transition" onclick="toggleGlobalPlay()">
+                    <i class="fa-solid fa-play ml-1" id="global-play-icon"></i>
+                </div>
+                <i class="fa-solid fa-forward-step hover:text-white cursor-pointer transition text-xl"></i>
+                <i class="fa-solid fa-repeat text-spotify-green cursor-pointer transition"></i>
+            </div>
+            <div class="flex items-center gap-2 w-full max-w-md text-xs text-gray-400 font-mono">
+                <span id="player-time-current">0:00</span>
+                <div class="progress-bar group">
+                    <div class="progress-fill group-hover:bg-spotify-green" id="player-progress"></div>
+                </div>
+                <span>5:10</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 w-1/3 text-gray-400">
+            <i class="fa-solid fa-microphone text-spotify-green cursor-pointer transition" title="Lyrics Mode Active"></i>
+            <i class="fa-solid fa-list-ul hover:text-white cursor-pointer transition"></i>
+            <i class="fa-solid fa-volume-high hover:text-white cursor-pointer transition"></i>
+            <div class="w-24 h-1 bg-gray-600 rounded-full cursor-pointer"><div class="w-1/2 h-full bg-white rounded-full hover:bg-spotify-green"></div></div>
+        </div>
+    </div>
+
+    <!-- APP LOGIC & 23 EXERCISES -->
+    <script>
+        const exercises = [
+            // PART 1: THE JOURNEY BEGINS
+            {
+                id: 'track-1', title: 'Spotify Lyrics: The Journey', desc: 'Fill in the lyrics', time: '02:15', type: 'lyrics',
+                lines: [{ text: "From the coast of gold", active: false }, { text: "Across the seven _____ ", active: true, target: "seas" }, { text: "I'm traveling on, far and wide", active: false }],
+                options: ["oceans", "seas", "rivers"]
+            },
+            {
+                id: 'track-2', title: 'Syntax Studio: Have Traveled', desc: 'Present Perfect Structure', time: '03:00', type: 'builder',
+                questions: [{ starter: 'Personal Experience...', target: 'I have traveled across the seven seas.', words: ['seas.', 'seven', 'the', 'across', 'traveled', 'have', 'I'] }]
+            },
+            {
+                id: 'track-3', title: 'Podcast Studio: Traveling', desc: 'Conversation & Meaning', time: '04:30', type: 'conversation',
+                questions: [{ prompt: "Host: The song starts with traveling across the seven seas. What does the ocean represent here?", director: "Connect travel with life experiences.", choices: [
+                    { text: "I think <span class='vg-s'>it</span> <span class='vg-aux'>has</span> <span class='vg-verb'>represented</span> the long journey of life.", score: 100, feedback: "Perfect use of Present Perfect to explain a metaphor." },
+                    { text: "It means he likes to travel a lot.", score: 50, feedback: "Correct, but a bit simple. Try using the Present Perfect." }] }]
+            },
+            {
+                id: 'track-4', title: 'The Arena: Your Journey', desc: 'Oral Production', time: '02:00', type: 'arena', icon: 'fa-earth-americas',
+                question: 'Describe a long journey you have taken in your life.', starter: 'I have traveled to... It was a great experience because...'
+            },
+            
+            // PART 2: THE STRANGER
+            {
+                id: 'track-5', title: 'Spotify Lyrics: Alienation', desc: 'Fill in the lyrics', time: '02:45', type: 'lyrics',
+                lines: [{ text: "But now it seems", active: false }, { text: "I'm just a _____ to myself", active: true, target: "stranger" }, { text: "And all the things I sometimes do", active: false }],
+                options: ["stranger", "friend", "prisoner"]
+            },
+            {
+                id: 'track-6', title: 'Syntax Studio: Feeling Lost', desc: 'Present Perfect Structure', time: '03:10', type: 'builder',
+                questions: [{ starter: 'Asking someone...', target: 'Have you ever felt like a stranger?', words: ['stranger?', 'a', 'like', 'felt', 'ever', 'you', 'Have'] }]
+            },
+            {
+                id: 'track-7', title: 'Podcast Studio: Disconnection', desc: 'Conversation & Meaning', time: '05:00', type: 'conversation',
+                questions: [{ prompt: "Host: Have you ever felt like a stranger to yourself, just like the lyrics say?", director: "Use 'never' or 'ever' to share your experience.", choices: [
+                    { text: "Actually, <span class='vg-s'>I</span> <span class='vg-aux'>have</span> <span class='vg-time'>never</span> <span class='vg-verb'>felt</span> that way.", score: 100, feedback: "Excellent use of 'have never felt'." },
+                    { text: "Yes, I was a stranger yesterday.", score: 50, feedback: "This uses Simple Past. We are focusing on life experiences (Present Perfect)." }] }]
+            },
+            {
+                id: 'track-8', title: 'The Arena: Self-Discovery', desc: 'Oral Production', time: '02:30', type: 'arena', icon: 'fa-user-astronaut',
+                question: 'When was the last time you felt disconnected from who you are?', starter: 'I felt like a stranger when... I didn\'t recognize my...'
+            },
+
+            // PART 3: WASTED YEARS
+            {
+                id: 'track-9', title: 'Spotify Lyrics: The Warning', desc: 'Fill in the lyrics', time: '02:20', type: 'lyrics',
+                lines: [{ text: "So understand", active: false }, { text: "Don't waste your time always searching for those wasted _____ ", active: true, target: "years" }, { text: "Face up... make your stand", active: false }],
+                options: ["days", "years", "moments"]
+            },
+            {
+                id: 'track-10', title: 'Syntax Studio: Wasting Time', desc: 'Present Perfect Structure', time: '03:15', type: 'builder',
+                questions: [{ starter: 'Talking about a friend...', target: 'She has never wasted her time.', words: ['time.', 'her', 'wasted', 'never', 'has', 'She'] }]
+            },
+            {
+                id: 'track-11', title: 'Podcast Studio: Regrets', desc: 'Conversation & Meaning', time: '04:10', type: 'conversation',
+                questions: [{ prompt: "Host: Why do you think people spend so much time looking at the past?", director: "Use Present Perfect to describe human behavior.", choices: [
+                    { text: "Because <span class='vg-s'>they</span> <span class='vg-aux'>have</span> <span class='vg-verb'>forgotten</span> how to live in the present.", score: 100, feedback: "Spot on! Great reflection using Present Perfect." },
+                    { text: "They like the past more than the future.", score: 50, feedback: "True, but try to elevate the grammar to B1 level." }] }]
+            },
+            {
+                id: 'track-12', title: 'The Arena: Letting Go', desc: 'Oral Production', time: '02:00', type: 'arena', icon: 'fa-hourglass-empty',
+                question: 'What is a past regret you need to let go of?', starter: 'Honestly, I have regretted... but now I know that...'
+            },
+
+            // PART 4: MAKING A STAND
+            {
+                id: 'track-13', title: 'Spotify Lyrics: Taking Action', desc: 'Fill in the lyrics', time: '02:50', type: 'lyrics',
+                lines: [{ text: "Searching for those wasted years", active: false }, { text: "Face up... make your _____ ", active: true, target: "stand" }, { text: "And realize you're living in the golden years", active: false }],
+                options: ["stand", "choice", "move"]
+            },
+            {
+                id: 'track-14', title: 'Syntax Studio: Courage', desc: 'Present Perfect Structure', time: '03:20', type: 'builder',
+                questions: [{ starter: 'Group action...', target: 'We have finally made our stand.', words: ['stand.', 'our', 'made', 'finally', 'have', 'We'] }]
+            },
+            {
+                id: 'track-15', title: 'Podcast Studio: Facing Problems', desc: 'Conversation & Meaning', time: '04:45', type: 'conversation',
+                questions: [{ prompt: "Host: What does 'making a stand' mean to you in the context of the song?", director: "Define the expression using an action.", choices: [
+                    { text: "It means <span class='vg-s'>you</span> <span class='vg-aux'>have</span> <span class='vg-verb'>decided</span> to face your problems directly.", score: 100, feedback: "Brilliant explanation using the target grammar." },
+                    { text: "It means you stand up from your chair.", score: 0, feedback: "Too literal! It's a metaphor for taking control." }] }]
+            },
+            {
+                id: 'track-16', title: 'The Arena: Bravery', desc: 'Oral Production', time: '02:15', type: 'arena', icon: 'fa-shield-halved',
+                question: 'Describe a moment when you had to face a difficult situation.', starter: 'I had to make a stand when... It was hard, but...'
+            },
+
+            // PART 5: THE GOLDEN YEARS
+            {
+                id: 'track-17', title: 'Spotify Lyrics: The Present', desc: 'Fill in the lyrics', time: '02:35', type: 'lyrics',
+                lines: [{ text: "Face up... make your stand", active: false }, { text: "Realize you're living in the _____ years", active: true, target: "golden" }, { text: "Drop your glass and cry...", active: false }],
+                options: ["golden", "wasted", "final"]
+            },
+            {
+                id: 'track-18', title: 'Syntax Studio: Realization', desc: 'Present Perfect Structure', time: '03:00', type: 'builder',
+                questions: [{ starter: 'Epiphany...', target: 'They have realized the truth today.', words: ['today.', 'truth', 'the', 'realized', 'have', 'They'] }]
+            },
+            {
+                id: 'track-19', title: 'Podcast Studio: The Now', desc: 'Conversation & Meaning', time: '05:15', type: 'conversation',
+                questions: [{ prompt: "Host: Dickinson says we are living in the 'golden years'. Do you agree?", director: "Express your opinion on living in the present.", choices: [
+                    { text: "Yes, <span class='vg-s'>I</span> <span class='vg-aux'>have</span> <span class='vg-time'>always</span> <span class='vg-verb'>believed</span> that today is a gift.", score: 100, feedback: "Beautifully said. 'Have always believed' is perfect here." },
+                    { text: "No, the past was better.", score: 50, feedback: "A fair opinion, but let's practice the Present Perfect next time." }] }]
+            },
+            {
+                id: 'track-20', title: 'The Arena: Appreciation', desc: 'Oral Production', time: '02:00', type: 'arena', icon: 'fa-sun',
+                question: 'Do you feel you are living your golden years right now?', starter: 'I believe these are my golden years because...'
+            },
+
+            // PART 6: THE ENCORE (REVIEW)
+            {
+                id: 'track-21', title: 'Syntax Studio: The Legacy', desc: 'Present Perfect Structure', time: '03:30', type: 'builder',
+                questions: [{ starter: 'Moving Forward...', target: 'I have never forgotten my past.', words: ['past.', 'my', 'forgotten', 'never', 'have', 'I'] }]
+            },
+            {
+                id: 'track-22', title: 'Podcast Studio: The Message', desc: 'Conversation & Meaning', time: '04:00', type: 'conversation',
+                questions: [{ prompt: "Host: To wrap up, what is the ultimate message of 'Wasted Years'?", director: "Summarize the song's meaning.", choices: [
+                    { text: "<span class='vg-s'>We</span> <span class='vg-aux'>have</span> <span class='vg-verb'>learned</span> that we must focus on the present, not the past.", score: 100, feedback: "Perfect summary. You truly mastered the lesson." },
+                    { text: "The song says time travels fast.", score: 50, feedback: "True, but missing the core grammatical requirement." }] }]
+            },
+            {
+                id: 'track-23', title: 'The Arena: Final Thoughts', desc: 'Oral Production', time: '03:00', type: 'arena', icon: 'fa-award',
+                question: 'What is the most important lesson you have learned from this song?', starter: 'From this song, I have learned that...'
+            }
+        ];
+
+        let currentModuleIndex = 0;
+        let isPlaying = false;
+        let progressInterval;
+        let selectedLyricWord = null;
+
+        function renderTracklist() {
+            const container = document.getElementById('tracklist-container');
+            container.innerHTML = exercises.map((ex, index) => `
+                <div class="track-row group" onclick="startModule(${index})">
+                    <div class="text-center text-gray-400">
+                        <span class="track-num">${index + 1}</span>
+                        <i class="fa-solid fa-play track-play"></i>
+                    </div>
+                    <div>
+                        <p class="text-white font-bold text-sm mb-0.5 group-hover:text-spotify-green transition">${ex.title}</p>
+                        <p class="text-xs text-gray-400">${ex.desc}</p>
+                    </div>
+                    <div class="text-sm text-gray-400">B1 • Iron Maiden</div>
+                    <div class="text-right text-sm text-gray-400 pr-4">${ex.time}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleGlobalPlay() {
+            const icon = document.getElementById('global-play-icon');
+            const progress = document.getElementById('player-progress');
+            const timeDisplay = document.getElementById('player-time-current');
+            
+            isPlaying = !isPlaying;
+            
+            if (isPlaying) {
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+                
+                let width = parseFloat(progress.style.width) || 0;
+                let seconds = 0;
+                
+                progressInterval = setInterval(() => {
+                    width += 0.05;
+                    seconds += 0.15; 
+                    if (width > 100) width = 0;
+                    progress.style.width = width + '%';
+                    
+                    const m = Math.floor(seconds / 60);
+                    const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+                    timeDisplay.innerText = `${m}:${s}`;
+                }, 100);
+            } else {
+                icon.classList.remove('fa-pause');
+                icon.classList.add('fa-play');
+                clearInterval(progressInterval);
+            }
+        }
+
+        function startMasterclass() {
+            startModule(0);
+            if(!isPlaying) toggleGlobalPlay();
+        }
+
+        function startModule(index) {
+            currentModuleIndex = index;
+            const module = exercises[index];
+            
+            document.getElementById('ex-subtitle').innerText = module.title.toUpperCase();
+            document.getElementById('exercise-view').classList.add('active');
+            
+            renderQuestion();
+        }
+
+        function closeExercise() {
+            document.getElementById('exercise-view').classList.remove('active');
+            hideFeedback();
+        }
+
+        function renderQuestion() {
+            const module = exercises[currentModuleIndex];
+            const content = document.getElementById('exercise-content');
+            content.innerHTML = '';
+            hideFeedback();
+
+            if (module.type === 'lyrics') renderSpotifyLyrics(module);
+            if (module.type === 'builder') renderBuilder(module);
+            if (module.type === 'conversation') renderConversation(module);
+            if (module.type === 'arena') renderArena(module);
+        }
+
+        // --- SPOTIFY LYRICS MODE ---
+        function renderSpotifyLyrics(module) {
+            selectedLyricWord = null;
+            const content = document.getElementById('exercise-content');
+            
+            let lyricsHtml = module.lines.map(line => {
+                if (line.active) {
+                    const parts = line.text.split('_____');
+                    return `
+                        <div class="lyric-line lyric-active my-4">
+                            ${parts[0]} <span id="lyric-blank" class="lyric-blank">...</span> ${parts[1] || ''}
+                        </div>
+                    `;
+                } else {
+                    return `<div class="lyric-line lyric-inactive my-4">${line.text}</div>`;
+                }
+            }).join('');
+
+            let optionsHtml = module.options.map(opt => `
+                <button onclick="selectLyricOption('${opt}')" class="option-pill" id="opt-${opt}">
+                    ${opt}
+                </button>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="w-full max-w-5xl mx-auto flex flex-col h-full animate-fade-in pt-10">
+                    <div class="flex-grow flex flex-col justify-center">
+                        ${lyricsHtml}
+                    </div>
+                    
+                    <div class="mt-auto pt-10 pb-8 flex flex-col items-center gap-8 bg-gradient-to-t from-[var(--lyric-bg)] to-transparent">
+                        <div class="flex flex-wrap justify-center gap-4">
+                            ${optionsHtml}
+                        </div>
+                        <button id="btn-confirm-lyrics" onclick="confirmLyrics()" disabled class="btn-confirm-glow animate-pulse-green">
+                            <i class="fa-solid fa-check-double"></i> Confirm Answer
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectLyricOption(word) {
+            selectedLyricWord = word;
+            const blank = document.getElementById('lyric-blank');
+            blank.innerText = word;
+            blank.classList.add('filled');
+            
+            const module = exercises[currentModuleIndex];
+            module.options.forEach(opt => {
+                document.getElementById(`opt-${opt}`).classList.remove('selected');
+            });
+            document.getElementById(`opt-${word}`).classList.add('selected');
+            
+            document.getElementById('btn-confirm-lyrics').disabled = false;
+        }
+
+        function confirmLyrics() {
+            const module = exercises[currentModuleIndex];
+            const activeLine = module.lines.find(l => l.active);
+            
+            if (selectedLyricWord === activeLine.target) {
+                // Apply SUCCESS GREEN
+                document.getElementById('lyric-blank').classList.add('bg-success-glow');
+                document.getElementById(`opt-${selectedLyricWord}`).classList.add('bg-success-glow');
+                
+                showFeedback("success", "Perfect Sync! You nailed the lyrics.");
+                setTimeout(finishModule, 2500);
+            } else {
+                showFeedback("error", "Out of tune. Listen to the pronunciation and context again.");
+            }
+        }
+
+        // --- BUILDER MODE (SYNTAX) ---
+        function renderBuilder(module) {
+            const q = module.questions[0]; // 1 question per track
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="w-full max-w-4xl text-center mx-auto mt-20 animate-fade-in">
+                    <p class="text-spotify-green font-bold tracking-widest uppercase mb-4 text-sm">${q.starter}</p>
+                    <div id="build-zone" class="min-h-[120px] bg-white/5 border border-white/10 rounded-xl p-8 mb-12 flex flex-wrap justify-center items-center gap-4 transition-all">
+                        <span class="text-gray-500 font-bold italic">Select words to build the structure</span>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        ${q.words.sort(() => Math.random() - 0.5).map(w => `
+                            <div onclick="addWord(this)" class="bg-[#282828] hover:bg-white hover:text-black text-white px-6 py-3 rounded-full font-bold cursor-pointer transition text-lg">${w}</div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-16 flex gap-6 justify-center">
+                        <button onclick="checkBuilder('${q.target}')" class="btn-confirm-glow animate-pulse-green px-12">
+                            <i class="fa-solid fa-spell-check"></i> Check Sentence
+                        </button>
+                        <button onclick="renderQuestion()" class="btn-outline border-none text-gray-400 hover:text-white hover:bg-white/10 px-8">Restart</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addWord(el) {
+            const zone = document.getElementById('build-zone');
+            if (zone.querySelector('span')) zone.innerHTML = '';
+            const clone = document.createElement('div');
+            clone.className = "bg-[#282828] text-white px-6 py-3 rounded-full font-bold text-lg shadow-lg border border-white/20";
+            clone.innerText = el.innerText;
+            clone.onclick = () => { clone.remove(); el.style.opacity = '1'; el.style.pointerEvents = 'auto'; if(!zone.childElementCount) zone.innerHTML = '<span class="text-gray-500 font-bold italic">Select words to build the structure</span>'; };
+            zone.appendChild(clone);
+            el.style.opacity = '0.2';
+            el.style.pointerEvents = 'none';
+        }
+
+        function checkBuilder(target) {
+            const zone = document.getElementById('build-zone');
+            if(zone.querySelector('span')) return;
+            const sentence = Array.from(zone.children).map(c => c.innerText).join(' ');
+            if (sentence.trim() === target) {
+                // Apply SUCCESS GREEN to the drop zone and its children
+                zone.classList.add('bg-success-glow', 'border-transparent');
+                Array.from(zone.children).forEach(c => {
+                    c.classList.replace('bg-[#282828]', 'bg-spotify-green');
+                    c.classList.replace('text-white', 'text-black');
+                    c.classList.add('border-transparent');
+                });
+                
+                showFeedback("success", "Grammar Synced! Correct structure.");
+                setTimeout(finishModule, 2500);
+            } else {
+                showFeedback("error", "Syntax Error: Remember (Subject + Have/Has + Past Participle).");
+            }
+        }
+
+        // --- CONVERSATION MODE (PODCAST) ---
+        function renderConversation(module) {
+            const q = module.questions[0]; // 1 question per track
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="w-full max-w-5xl mx-auto mt-10 animate-fade-in">
+                    <div class="flex justify-between items-center mb-10 border-b border-white/10 pb-6">
+                        <div class="flex items-center gap-4">
+                            <i class="fa-solid fa-podcast text-4xl text-purple-500"></i>
+                            <div>
+                                <h3 class="text-white font-bold text-xl">The Rock Breakdown Podcast</h3>
+                                <p class="text-sm text-gray-400">Live studio interview</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-10">
+                        <div class="lg:col-span-2 bg-[#181818] p-8 rounded-xl border border-white/5 relative">
+                            <div class="absolute -top-3 left-6 bg-blue-500 text-white text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest">Host</div>
+                            <p class="text-white text-2xl font-bold italic leading-relaxed mt-4">"${q.prompt}"</p>
+                            <div class="mt-8 p-4 bg-purple-500/10 border border-purple-500/20 rounded-lg">
+                                <p class="text-[10px] text-purple-400 font-black uppercase tracking-widest mb-1"><i class="fa-solid fa-bolt mr-1"></i> Director's Note</p>
+                                <p class="text-sm text-gray-300 font-medium">${q.director}</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-3 flex flex-col justify-center gap-4" id="convo-choices">
+                            <p class="text-xs text-gray-500 font-bold uppercase tracking-widest mb-2">Your Mic Response:</p>
+                            ${q.choices.map((c, i) => `
+                                <div onclick="selectConvo(${i})" class="bg-[#282828] hover:bg-white hover:border-spotify-green border border-transparent rounded-lg p-5 cursor-pointer group flex items-start gap-4 transition-all">
+                                    <div class="option-number w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center flex-shrink-0 font-bold text-xs group-hover:bg-spotify-green transition-colors">${i+1}</div>
+                                    <p class="text-white group-hover:text-black font-semibold text-lg transition-colors leading-snug">${c.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectConvo(choiceIndex) {
+            const module = exercises[currentModuleIndex];
+            const q = module.questions[0];
+            const choice = q.choices[choiceIndex];
+            
+            const choicesDiv = document.getElementById('convo-choices');
+            choicesDiv.style.pointerEvents = 'none';
+            const selectedEl = choicesDiv.children[choiceIndex + 1];
+
+            if (choice.score === 100) {
+                // Apply SUCCESS GREEN directly
+                selectedEl.classList.add('bg-success-glow');
+                
+                showFeedback("success", choice.feedback);
+                setTimeout(finishModule, 3500);
+            } else {
+                // Wrong answer behavior
+                selectedEl.classList.add('bg-white', 'border-spotify-green');
+                selectedEl.querySelector('p').classList.add('text-black');
+                selectedEl.querySelector('div').classList.add('bg-spotify-green');
+                selectedEl.querySelector('div').classList.remove('text-white');
+                selectedEl.querySelector('div').classList.add('text-black');
+                
+                showFeedback("warning", choice.feedback);
+                setTimeout(() => {
+                    hideFeedback();
+                    choicesDiv.style.pointerEvents = 'auto';
+                    selectedEl.classList.remove('bg-white', 'border-spotify-green');
+                    selectedEl.querySelector('p').classList.remove('text-black');
+                    selectedEl.querySelector('div').classList.remove('bg-spotify-green');
+                    selectedEl.querySelector('div').classList.add('text-white');
+                    selectedEl.querySelector('div').classList.remove('text-black');
+                }, 4000);
+            }
+        }
+
+        // --- THE ARENA MODE (SPEAKING OUT LOUD) ---
+        function renderArena(module) {
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="text-center max-w-3xl animate-fade-in mx-auto mt-10">
+                    <div class="w-32 h-32 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-10 shadow-[0_0_40px_rgba(29,185,84,0.3)] border border-spotify-green">
+                        <i class="fa-solid ${module.icon} text-5xl text-spotify-green"></i>
+                    </div>
+                    <h3 class="text-3xl md:text-5xl font-black italic mb-6 tracking-tighter uppercase leading-[1.1] text-white">"${module.question}"</h3>
+                    
+                    <p class="text-spotify-text-base mb-12 text-lg font-medium">Speak your answer out loud. Use the starter below if you need help!</p>
+
+                    <div class="flex flex-col items-center gap-8">
+                        <button onclick="toggleArenaStarter()" class="btn-outline rounded-full px-12 py-4 border-2 border-gray-600 hover:border-spotify-green hover:text-spotify-green uppercase tracking-[0.2em] text-xs transition-colors">
+                            <i class="fa-solid fa-lightbulb mr-2"></i> Show Speaking Starter
+                        </button>
+                        
+                        <div id="arena-starter" class="hidden p-8 bg-[#181818] rounded-xl border-l-4 border-spotify-green italic text-2xl font-black tracking-tighter text-gray-300 shadow-2xl animate-fade-in w-full text-left">
+                            "${module.starter}"
+                        </div>
+                        
+                        <button onclick="finishModule()" class="btn-confirm-glow animate-pulse-green px-16 py-6 mt-4">
+                            Speaking Practice Complete <i class="fa-solid fa-check ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleArenaStarter() {
+            const el = document.getElementById('arena-starter');
+            el.classList.toggle('hidden');
+        }
+
+        // --- NAVIGATION & FEEDBACK ---
+        function finishModule() {
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="text-center animate-fade-in flex flex-col items-center justify-center h-full">
+                    <i class="fa-solid fa-circle-check text-7xl text-spotify-green mb-8 shadow-spotify-green drop-shadow-[0_0_30px_rgba(29,185,84,0.6)]"></i>
+                    <h2 class="text-5xl font-black text-white mb-4 tracking-tighter">Track Complete</h2>
+                    <p class="text-xl text-gray-400 mb-12">You've mastered this section of the B1 masterclass.</p>
+                    <button onclick="closeAndNext()" class="btn-confirm-glow animate-pulse-green">
+                        Next Track <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                </div>
+            `;
+            hideFeedback();
+        }
+
+        function closeAndNext() {
+            closeExercise();
+            if (currentModuleIndex + 1 < exercises.length) {
+                setTimeout(() => startModule(currentModuleIndex + 1), 600);
+            }
+        }
+
+        function showFeedback(type, message) {
+            const bar = document.getElementById('feedback-bar');
+            bar.className = `h-24 flex items-center justify-center absolute bottom-0 w-full transition-transform translate-y-0 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-50`;
+            
+            let bgClass = "bg-spotify-green text-black";
+            let icon = "fa-circle-check";
+            
+            if (type === "error") { bgClass = "bg-red-600 text-white"; icon = "fa-triangle-exclamation"; }
+            if (type === "warning") { bgClass = "bg-yellow-500 text-black"; icon = "fa-circle-info"; }
+            
+            // Adding Tailwind custom class explicitly
+            bar.classList.add(bgClass.split(' ')[0]);
+            
+            bar.innerHTML = `
+                <div class="${bgClass} w-full h-full flex items-center justify-center px-8">
+                    <div class="max-w-4xl w-full flex items-center gap-6">
+                        <i class="fa-solid ${icon} text-4xl"></i>
+                        <h4 class="text-xl font-bold tracking-wide">${message}</h4>
+                    </div>
+                </div>
+            `;
+        }
+
+        function hideFeedback() {
+            const bar = document.getElementById('feedback-bar');
+            bar.classList.remove('translate-y-0');
+            bar.classList.add('translate-y-full');
+            setTimeout(() => {
+                bar.className = `h-24 bg-black/80 backdrop-blur-lg flex items-center justify-center absolute bottom-0 w-full transition-transform translate-y-full z-50`;
+                bar.innerHTML = '';
+            }, 300);
+        }
+
+        window.onload = () => { renderTracklist(); };
+    </script>
+</body>
+</html>
